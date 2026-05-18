@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Picarro Insights — Platform UI Revamp | Mangala Pavaskar</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0A0F1E;--ink-mid:#1B2A4A;--cream:#F7F4EE;--cream-dark:#EDE9E0;
+  --white:#fff;--blue:#1A4FBE;--blue-l:#EBF0FB;
+  --teal:#0A7A6E;--teal-l:#E6F4F2;
+  --amber:#B45309;--amber-l:#FEF3E2;
+  --muted:#6B7280;--border:#DDD8CE;
+  --g-good:#1D9E75;--g-warn:#EF9F27;--g-alarm:#E24B4A;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --mono:'DM Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);background:var(--cream);line-height:1.6;overflow-x:hidden}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:var(--cream)}::-webkit-scrollbar-thumb{background:var(--ink-mid);border-radius:2px}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;background:rgba(247,244,238,0.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:var(--serif);font-size:1.1rem;font-weight:600;color:var(--ink);text-decoration:none}
+.nav-links{display:flex;gap:0.25rem;list-style:none}
+.nav-links a{font-size:0.78rem;font-weight:500;color:var(--muted);text-decoration:none;padding:5px 12px;border-radius:100px;transition:all .2s;cursor:pointer}
+.nav-links a:hover{color:var(--ink);background:var(--cream-dark)}
+.nav-back{background:var(--ink)!important;color:var(--white)!important;padding:6px 16px!important}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:100px 3rem 60px;max-width:1100px;margin:0 auto}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:1.5rem}
+.hero-eyebrow::before{content:'';width:24px;height:1.5px;background:var(--blue)}
+.hero h1{font-family:var(--serif);font-size:clamp(2.8rem,6vw,5rem);line-height:1.05;color:var(--ink);font-weight:600;margin-bottom:1.5rem}
+.hero h1 em{font-style:italic;color:var(--blue)}
+.hero-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;max-width:700px}
+.meta-item{}
+.meta-label{font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.meta-val{font-size:.9rem;font-weight:500;color:var(--ink)}
+.hero-summary{font-size:1.05rem;color:var(--muted);line-height:1.85;max-width:620px;font-weight:300;margin-bottom:2.5rem}
+.hero-metrics{display:flex;gap:2.5rem;flex-wrap:wrap}
+.h-metric-num{font-family:var(--serif);font-size:2.8rem;font-weight:600;color:var(--blue);line-height:1}
+.h-metric-label{font-size:.78rem;color:var(--muted);margin-top:4px;font-weight:300}
+
+/* SECTIONS */
+.section{max-width:1100px;margin:0 auto;padding:80px 3rem}
+.eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:.6rem;display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:'';width:18px;height:1.5px;background:var(--blue)}
+.sec-title{font-family:var(--serif);font-size:2.4rem;color:var(--ink);font-weight:600;line-height:1.1;margin-bottom:.75rem}
+.sec-desc{font-size:.95rem;color:var(--muted);line-height:1.8;font-weight:300;max-width:580px;margin-bottom:2.5rem}
+.divider{border:none;border-top:1px solid var(--border);margin:0 3rem}
+
+/* PROBLEM VS SOLUTION */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem}
+.compare-card{border-radius:16px;overflow:hidden;border:1px solid var(--border)}
+.compare-head{padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.compare-tag{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:100px}
+.tag-before{background:#FCEBEB;color:#A32D2D}
+.tag-after{background:#E1F5EE;color:#0F6E56}
+.compare-body{padding:1.25rem 1.5rem;background:var(--white)}
+.compare-title{font-family:var(--serif);font-size:1.2rem;font-weight:600;color:var(--ink);margin-bottom:.75rem}
+.pain-list,.win-list{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.pain-list li,.win-list li{display:flex;align-items:flex-start;gap:.6rem;font-size:.85rem;line-height:1.55;color:var(--muted);font-weight:300}
+.pain-dot{width:6px;height:6px;border-radius:50%;background:#E24B4A;flex-shrink:0;margin-top:5px}
+.win-dot{width:6px;height:6px;border-radius:50%;background:#1D9E75;flex-shrink:0;margin-top:5px}
+
+/* WIREFRAME SECTION */
+.wf-section{background:var(--ink);padding:80px 3rem;margin:0}
+.wf-inner{max-width:1100px;margin:0 auto}
+.wf-eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.6rem;display:flex;align-items:center;gap:8px}
+.wf-eyebrow::before{content:'';width:18px;height:1.5px;background:rgba(255,255,255,.3)}
+.wf-title{font-family:var(--serif);font-size:2.4rem;color:var(--white);font-weight:600;line-height:1.1;margin-bottom:.75rem}
+.wf-desc{font-size:.95rem;color:rgba(255,255,255,.5);line-height:1.8;font-weight:300;max-width:580px;margin-bottom:2.5rem}
+.wf-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.wf-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden}
+.wf-card-head{padding:.875rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between}
+.wf-card-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35)}
+.wf-card-phase{font-size:.65rem;font-weight:600;padding:3px 9px;border-radius:100px}
+.phase-1{background:rgba(26,79,190,.3);color:#93B4F5}
+.phase-2{background:rgba(29,158,117,.25);color:#5DCAA5}
+.phase-decision{background:rgba(239,159,39,.2);color:#FAC775}
+.wf-card-body{padding:1.25rem}
+
+/* wireframe chrome */
+.wf-chrome{background:rgba(255,255,255,.05);border-radius:8px;overflow:hidden;margin-bottom:.875rem}
+.wf-chrome-bar{height:26px;background:rgba(255,255,255,.07);display:flex;align-items:center;padding:0 10px;gap:5px;border-bottom:1px solid rgba(255,255,255,.06)}
+.wf-chrome-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.15)}
+.wf-chrome-url{flex:1;height:10px;background:rgba(255,255,255,.08);border-radius:3px;margin:0 8px}
+.wf-chrome-content{padding:10px}
+
+/* Old UI wireframe */
+.old-layout{display:grid;grid-template-columns:110px 1fr;gap:8px;height:110px}
+.old-sidebar{background:rgba(255,255,255,.06);border-radius:4px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.old-menu{height:8px;border-radius:2px;background:rgba(255,255,255,.1)}
+.old-menu.act{background:rgba(255,255,255,.2)}
+.old-main{background:rgba(255,255,255,.04);border-radius:4px;padding:8px;display:flex;flex-direction:column;gap:5px}
+.old-table-head{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.old-th{height:7px;background:rgba(255,255,255,.15);border-radius:2px}
+.old-row{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.old-td{height:6px;background:rgba(255,255,255,.07);border-radius:2px}
+
+/* New UI wireframe — dashboard */
+.new-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.new-kpi{background:rgba(255,255,255,.06);border-radius:5px;padding:7px;text-align:center}
+.new-kpi-n{font-family:var(--serif);font-size:13px;font-weight:600}
+.new-kpi-l{font-size:7px;color:rgba(255,255,255,.4);margin-top:2px}
+.new-charts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.new-chart{background:rgba(255,255,255,.05);border-radius:5px;height:60px;padding:7px;position:relative;overflow:hidden}
+.new-chart-lbl{font-size:7px;color:rgba(255,255,255,.35);margin-bottom:3px}
+.bar-group{display:flex;align-items:flex-end;gap:2px;height:36px}
+.bar{border-radius:2px 2px 0 0;flex:1}
+
+/* Time-series wireframe */
+.ts-controls{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.ts-pill{font-size:8px;padding:3px 8px;border-radius:100px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.5)}
+.ts-pill.act{background:rgba(26,79,190,.4);color:#93B4F5}
+.ts-chart{background:rgba(255,255,255,.04);border-radius:6px;height:75px;position:relative;padding:8px;overflow:hidden}
+.ts-zone-alarm{position:absolute;top:0;left:0;right:0;height:25%;background:rgba(226,75,74,.1)}
+.ts-zone-warn{position:absolute;top:25%;left:0;right:0;height:20%;background:rgba(239,159,39,.08)}
+.ts-legend{display:flex;gap:10px;margin-top:5px}
+.ts-leg-item{display:flex;align-items:center;gap:4px;font-size:7px;color:rgba(255,255,255,.4)}
+.ts-leg-dot{width:6px;height:6px;border-radius:50%}
+
+/* Tooltip wireframe */
+.tt-wf{position:absolute;top:10px;right:10px;background:rgba(10,15,30,.9);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:7px 9px;width:100px}
+.tt-wf-time{font-size:7px;color:rgba(255,255,255,.4);margin-bottom:3px}
+.tt-wf-val{font-size:12px;font-weight:500;color:#EF9F27}
+.tt-wf-status{font-size:7px;color:#EF9F27;margin-top:2px}
+
+/* Settings wireframe */
+.settings-wf{display:flex;flex-direction:column;gap:5px}
+.setting-wf-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.setting-wf-row:last-child{border-bottom:none}
+.setting-wf-label{font-size:8px;color:rgba(255,255,255,.4)}
+.setting-wf-val{font-size:8px;font-weight:500;color:rgba(255,255,255,.7);background:rgba(255,255,255,.07);padding:2px 7px;border-radius:3px}
+.toggle-wf{width:22px;height:11px;background:#1D9E75;border-radius:100px;position:relative;flex-shrink:0}
+.toggle-wf::after{content:'';position:absolute;top:2px;right:2px;width:7px;height:7px;background:white;border-radius:50%}
+
+/* Flow diagram */
+.flow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:.75rem}
+.flow-step{font-size:8px;padding:4px 9px;border-radius:100px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.55);white-space:nowrap}
+.flow-step.bad{background:rgba(226,75,74,.2);color:#F7C1C1}
+.flow-step.good{background:rgba(29,158,117,.2);color:#5DCAA5}
+.flow-arr{font-size:9px;color:rgba(255,255,255,.25)}
+.wf-insight{background:rgba(255,255,255,.05);border-radius:8px;padding:.875rem;margin-top:.75rem}
+.wf-insight-label{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:.4rem}
+.wf-insight-text{font-size:.8rem;color:rgba(255,255,255,.55);line-height:1.6;font-weight:300;font-style:italic}
+
+.wf-pain-item{display:flex;align-items:flex-start;gap:.5rem;margin-top:.5rem}
+.wf-pain-d{width:5px;height:5px;border-radius:50%;background:#E24B4A;flex-shrink:0;margin-top:4px}
+.wf-pain-t{font-size:.78rem;color:rgba(255,255,255,.45);line-height:1.5;font-weight:300}
+
+/* LIVE DEMO SECTION */
+.demo-section{padding:80px 3rem}
+.demo-inner{max-width:1100px;margin:0 auto}
+.demo-app{background:var(--white);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:0 24px 80px rgba(10,15,30,.12)}
+.demo-topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border);background:#FAFAF8}
+.demo-logo{font-size:13px;font-weight:500;color:var(--ink)}
+.demo-logo span{color:var(--teal)}
+.site-sel{font-size:11px;color:var(--muted);background:var(--white);border:0.5px solid var(--border);border-radius:6px;padding:4px 8px;cursor:pointer;font-family:var(--sans)}
+.live-badge{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--g-good);font-weight:500}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--g-good);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.demo-nav-btn{font-size:11px;padding:5px 12px;background:transparent;border:none;cursor:pointer;color:var(--muted);border-radius:6px;font-family:var(--sans);transition:all .15s}
+.demo-nav-btn.active{background:var(--ink);color:var(--white);font-weight:500}
+.demo-main{display:grid;grid-template-columns:1fr 200px;min-height:400px}
+.chart-area{padding:14px;border-right:1px solid var(--border)}
+.ctrl-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.btn-group{display:flex;border:1px solid var(--border);border-radius:7px;overflow:hidden}
+.bg-btn{font-size:10px;padding:4px 10px;background:transparent;border:none;cursor:pointer;color:var(--muted);font-family:var(--sans);transition:all .15s}
+.bg-btn.active{background:var(--ink);color:var(--white);font-weight:500}
+.unit-btn{font-size:10px;padding:4px 10px;background:var(--cream);border:1px solid var(--border);border-radius:6px;cursor:pointer;color:var(--muted);font-family:var(--sans)}
+.chart-wrap{position:relative;height:230px;background:var(--cream);border-radius:10px;overflow:hidden}
+canvas#liveChart{display:block;width:100%;height:100%}
+.tt{position:absolute;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:10px;pointer-events:none;display:none;z-index:10;min-width:110px;box-shadow:0 4px 16px rgba(10,15,30,.1)}
+.tt-t{color:var(--muted);margin-bottom:3px;font-size:9px}
+.tt-v{font-size:14px;font-weight:500}
+.tt-s{font-size:9px;margin-top:2px}
+.th-labels{position:absolute;right:6px;top:0;height:100%;display:flex;flex-direction:column;justify-content:space-around;pointer-events:none}
+.th-l{font-size:8px;font-weight:600;padding:1px 5px;border-radius:3px}
+.th-alarm{background:rgba(226,75,74,.12);color:#A32D2D}
+.th-warn{background:rgba(239,159,39,.12);color:#854F0B}
+.th-ok{background:rgba(29,158,117,.12);color:#0F6E56}
+.hint{font-size:9px;color:var(--muted);margin-top:6px;text-align:center}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kpi-card{background:var(--cream);border-radius:8px;padding:8px;text-align:center}
+.kpi-v{font-size:16px;font-weight:500}
+.kpi-l{font-size:8px;color:var(--muted);margin-top:2px}
+
+/* Sidebar */
+.sidebar{padding:12px;display:flex;flex-direction:column}
+.sb-section{padding:8px 0;border-bottom:1px solid var(--border)}
+.sb-section:last-child{border-bottom:none}
+.sb-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:7px}
+.tab-row{display:flex;margin-bottom:8px}
+.tab{font-size:9px;padding:4px 8px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .15s;font-weight:500}
+.tab.active{color:var(--ink);border-bottom-color:var(--ink)}
+.site-list{display:flex;flex-direction:column;gap:3px}
+.site-item{display:flex;align-items:center;justify-content:space-between;padding:4px 6px;border-radius:5px;cursor:pointer;transition:background .15s}
+.site-item:hover,.site-item.active{background:var(--cream)}
+.site-left{display:flex;align-items:center;gap:5px}
+.site-dot{width:6px;height:6px;border-radius:50%}
+.site-name{font-size:10px;color:var(--ink)}
+.site-val{font-size:9px;font-weight:500}
+.az-row{display:flex;align-items:center;justify-content:space-between;padding:3px 0}
+.az-name{font-size:10px;color:var(--ink)}
+.sw{width:26px;height:13px;border-radius:100px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.sw.on{background:var(--teal)}
+.sw:not(.on){background:var(--border)}
+.sw-k{position:absolute;top:2px;left:2px;width:9px;height:9px;background:white;border-radius:50%;transition:left .2s}
+.sw.on .sw-k{left:15px}
+.pref-row{display:flex;align-items:center;justify-content:space-between;padding:3px 0}
+.pref-lbl{font-size:9px;color:var(--muted)}
+.pref-val{font-size:9px;font-weight:500;color:var(--ink);background:var(--cream);border:1px solid var(--border);border-radius:4px;padding:2px 6px;cursor:pointer}
+
+/* Settings view */
+.settings-view{padding:16px;display:none}
+.sett-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sett-block{background:var(--cream);border-radius:10px;padding:12px}
+
+/* API view */
+.api-view{padding:16px;display:none}
+.api-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.api-block{background:var(--cream);border-radius:10px;padding:12px}
+.code-block{background:var(--ink);border-radius:6px;padding:10px;font-family:var(--mono);font-size:8.5px;color:rgba(255,255,255,.7);line-height:1.8;margin-bottom:8px}
+.code-block .kw{color:#93B4F5}.code-block .str{color:#5DCAA5}.code-block .cm{color:rgba(255,255,255,.3)}
+
+/* APPROACH SECTION */
+.approach-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2.5rem}
+.approach-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.5rem}
+.approach-num{font-family:var(--serif);font-size:2.5rem;font-weight:600;color:var(--cream-dark);line-height:1;margin-bottom:.5rem}
+.approach-title{font-size:.9rem;font-weight:500;color:var(--ink);margin-bottom:.5rem}
+.approach-text{font-size:.83rem;color:var(--muted);line-height:1.7;font-weight:300}
+
+/* DECISION BLOCK */
+.decision-block{background:var(--ink);border-radius:16px;padding:2.5rem;margin-bottom:2.5rem}
+.decision-eyebrow{font-size:.65rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:.75rem}
+.decision-title{font-family:var(--serif);font-size:1.8rem;color:var(--white);font-weight:600;font-style:italic;margin-bottom:1rem;line-height:1.2}
+.decision-text{font-size:.88rem;color:rgba(255,255,255,.6);line-height:1.85;font-weight:300}
+.decision-text+.decision-text{margin-top:.75rem}
+
+/* OUTCOMES */
+.outcomes-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:2.5rem}
+.outcome-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.5rem;display:grid;grid-template-columns:80px 1fr;gap:1rem;align-items:center}
+.outcome-num{font-family:var(--serif);font-size:2rem;font-weight:600;color:var(--blue);line-height:1}
+.outcome-desc{font-size:.85rem;color:var(--muted);line-height:1.6;font-weight:300}
+
+/* DIFFERENTLY */
+.differently{border:1px dashed var(--border);border-radius:12px;padding:1.5rem}
+.differently p{font-size:.9rem;color:var(--muted);line-height:1.8;font-weight:300;font-style:italic}
+
+/* FOOTER */
+footer{text-align:center;padding:2.5rem;border-top:1px solid var(--border);font-size:.78rem;color:var(--muted)}
+
+@media(max-width:768px){
+  nav{padding:0 1.25rem}
+  .hero,.section,.demo-section{padding:80px 1.5rem 60px}
+  .hero h1{font-size:2.5rem}
+  .hero-meta{grid-template-columns:1fr 1fr}
+  .compare-grid,.wf-grid,.approach-grid,.outcomes-grid,.sett-grid,.api-grid{grid-template-columns:1fr}
+  .demo-main{grid-template-columns:1fr}
+  .divider{margin:0 1.5rem}
+  .wf-section{padding:60px 1.5rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="MangalaPavaskar-Portfolio.html" class="nav-logo">Mangala Pavaskar</a>
+  <ul class="nav-links">
+    <li><a href="MangalaPavaskar-Portfolio.html">← Portfolio</a></li>
+    <li><a href="#wireframes">Wireframes</a></li>
+    <li><a href="#demo">Live Demo</a></li>
+    <li><a href="#outcomes">Outcomes</a></li>
+    <li><a href="MangalaPavaskar-Portfolio.html" class="nav-back">All Work</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <p class="hero-eyebrow">Case Study 02 · Picarro · Platform UI Revamp</p>
+  <h1>From clunky desktop app<br>to a <em>data-rich</em><br>analytics platform</h1>
+  <div class="hero-meta">
+    <div class="meta-item"><div class="meta-label">Company</div><div class="meta-val">Picarro</div></div>
+    <div class="meta-item"><div class="meta-label">Duration</div><div class="meta-val">2021 – 2024</div></div>
+    <div class="meta-item"><div class="meta-label">My role</div><div class="meta-val">Product Manager</div></div>
+    <div class="meta-item"><div class="meta-label">Reach</div><div class="meta-val">All enterprise customers</div></div>
+  </div>
+  <p class="hero-summary">Picarro's instruments for industrial air quality and emissions monitoring were technically best-in-class. The software platform customers used to analyze their data told a completely different story — and I was brought in to change that.</p>
+  <div class="hero-metrics">
+    <div><div class="h-metric-num">80%</div><div class="h-metric-label">Reduction in UI support tickets</div></div>
+    <div><div class="h-metric-num">100%</div><div class="h-metric-label">Customer base migrated</div></div>
+    <div><div class="h-metric-num">↑</div><div class="h-metric-label">Sales pipeline & customer trust</div></div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- PROBLEM -->
+<div class="section">
+  <p class="eyebrow">The Problem</p>
+  <h2 class="sec-title">The software was making<br>the hardware look bad</h2>
+  <p class="sec-desc">Customers receiving rich time-series emissions data had no intuitive way to explore, visualize, or act on it. The result: ~2 support tickets per system per day, and a platform actively underselling Picarro's real capabilities.</p>
+
+  <div class="compare-grid">
+    <div class="compare-card">
+      <div class="compare-head" style="background:#FEF7F7">
+        <span style="font-size:.85rem;font-weight:500;color:var(--ink)">Before the revamp</span>
+        <span class="compare-tag tag-before">Before</span>
+      </div>
+      <div class="compare-body">
+        <div class="compare-title">Clunky desktop app</div>
+        <ul class="pain-list">
+          <li><div class="pain-dot"></div>Raw data tables — no visual way to see if a reading was normal or alarming</li>
+          <li><div class="pain-dot"></div>No time-series explorer — impossible to spot trends across days or weeks</li>
+          <li><div class="pain-dot"></div>No site comparison — couldn't view multiple locations side by side</li>
+          <li><div class="pain-dot"></div>No threshold visualization — alarm levels not visible on the chart</li>
+          <li><div class="pain-dot"></div>Every ambiguous reading = a support ticket to Picarro engineers</li>
+          <li><div class="pain-dot"></div>No unit customization — one format for all global customers</li>
+        </ul>
+      </div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-head" style="background:#F0FDF8">
+        <span style="font-size:.85rem;font-weight:500;color:var(--ink)">After the revamp</span>
+        <span class="compare-tag tag-after">After</span>
+      </div>
+      <div class="compare-body">
+        <div class="compare-title">Data-rich analytics platform</div>
+        <ul class="win-list">
+          <li><div class="win-dot"></div>Live moving graph — line, bar, or scatter — color-coded by threshold level</li>
+          <li><div class="win-dot"></div>Time range selector: 1h to 30d, with zoom-in capability down to 1-hour resolution</li>
+          <li><div class="win-dot"></div>Amber warning zone and red alarm zone visible directly on the chart</li>
+          <li><div class="win-dot"></div>Rich hover tooltip with exact value, timestamp, and status classification</li>
+          <li><div class="win-dot"></div>Full personalization: ppm vs mg/m³, °C vs °F, CSV formats, active analyzers</li>
+          <li><div class="win-dot"></div>API access and background data download options for enterprise integrations</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WIREFRAMES -->
+<div class="wf-section" id="wireframes">
+  <div class="wf-inner">
+    <p class="wf-eyebrow">Design Strategy · Wireframes</p>
+    <h2 class="wf-title">From table rows<br>to visual intelligence</h2>
+    <p class="wf-desc">These wireframes show the product thinking behind each screen — not just what it looks like, but why each decision was made.</p>
+
+    <div class="wf-grid">
+
+      <!-- WF 1: OLD UI -->
+      <div class="wf-card">
+        <div class="wf-card-head">
+          <span class="wf-card-label">Before — the problem state</span>
+          <span class="wf-card-phase phase-1">Discovery</span>
+        </div>
+        <div class="wf-card-body">
+          <div class="wf-chrome">
+            <div class="wf-chrome-bar"><div class="wf-chrome-dot"></div><div class="wf-chrome-dot"></div><div class="wf-chrome-dot"></div><div class="wf-chrome-url"></div></div>
+            <div class="wf-chrome-content">
+              <div class="old-layout">
+                <div class="old-sidebar">
+                  <div class="old-menu act"></div><div class="old-menu"></div><div class="old-menu"></div><div class="old-menu"></div><div class="old-menu"></div>
+                </div>
+                <div class="old-main">
+                  <div style="height:8px;width:35%;background:rgba(255,255,255,.15);border-radius:2px"></div>
+                  <div class="old-table-head"><div class="old-th"></div><div class="old-th"></div><div class="old-th"></div><div class="old-th"></div></div>
+                  <div class="old-row"><div class="old-td"></div><div class="old-td"></div><div class="old-td"></div><div class="old-td"></div></div>
+                  <div class="old-row"><div class="old-td"></div><div class="old-td"></div><div class="old-td"></div><div class="old-td"></div></div>
+                  <div class="old-row"><div class="old-td"></div><div class="old-td"></div><div class="old-td"></div><div class="old-td"></div></div>
+                  <div class="old-row"><div class="old-td"></div><div class="old-td"></div><div class="old-td"></div><div class="old-td"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-pain-item"><div class="wf-pain-d"></div><div class="wf-pain-t">Data only accessible as raw table rows — no visual context</div></div>
+          <div class="wf-pain-item"><div class="wf-pain-d"></div><div class="wf-pain-t">Customers couldn't self-diagnose — every anomaly became a support ticket</div></div>
+          <div class="wf-pain-item"><div class="wf-pain-d"></div><div class="wf-pain-t">No threshold visibility — normal vs. alarming readings looked identical</div></div>
+          <div class="wf-insight">
+            <div class="wf-insight-label">Research finding</div>
+            <div class="wf-insight-text">Top 3 pain points from customer interviews: no trend visibility, no site comparison, no alarm visualization. All three pointed to the same root cause — data richness without visual context.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WF 2: NEW DASHBOARD -->
+      <div class="wf-card">
+        <div class="wf-card-head">
+          <span class="wf-card-label">After — fleet dashboard</span>
+          <span class="wf-card-phase phase-2">Phase 1</span>
+        </div>
+        <div class="wf-card-body">
+          <div class="wf-chrome">
+            <div class="wf-chrome-bar"><div class="wf-chrome-dot"></div><div class="wf-chrome-dot"></div><div class="wf-chrome-dot"></div><div class="wf-chrome-url"></div></div>
+            <div class="wf-chrome-content">
+              <div class="new-kpis">
+                <div class="new-kpi"><div class="new-kpi-n" style="color:#1D9E75">23</div><div class="new-kpi-l">Sites normal</div></div>
+                <div class="new-kpi"><div class="new-kpi-n" style="color:#EF9F27">2</div><div class="new-kpi-l">Warning</div></div>
+                <div class="new-kpi"><div class="new-kpi-n" style="color:#E24B4A">0</div><div class="new-kpi-l">Alarm</div></div>
+              </div>
+              <div class="new-charts">
+                <div class="new-chart">
+                  <div class="new-chart-lbl">CH4 · Houston P3</div>
+                  <div class="bar-group">
+                    <div class="bar" style="height:40%;background:#9FE1CB"></div><div class="bar" style="height:55%;background:#9FE1CB"></div><div class="bar" style="height:45%;background:#9FE1CB"></div><div class="bar" style="height:80%;background:#EF9F27"></div><div class="bar" style="height:50%;background:#9FE1CB"></div><div class="bar" style="height:35%;background:#9FE1CB"></div><div class="bar" style="height:42%;background:#9FE1CB"></div>
+                  </div>
+                </div>
+                <div class="new-chart">
+                  <div class="new-chart-lbl">CH4 · LA Refinery</div>
+                  <div class="bar-group">
+                    <div class="bar" style="height:60%;background:#B5D4F4"></div><div class="bar" style="height:75%;background:#B5D4F4"></div><div class="bar" style="height:90%;background:#F7C1C1"></div><div class="bar" style="height:95%;background:#F09595"></div><div class="bar" style="height:85%;background:#F7C1C1"></div><div class="bar" style="height:70%;background:#B5D4F4"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-insight" style="margin-top:.875rem">
+            <div class="wf-insight-label">Design decision</div>
+            <div class="wf-insight-text">Fleet dashboard as the entry point — not a single site. Operators managing multiple locations needed a status overview before drilling into detail. Color-coding does the heavy lifting: green/amber/red readable at a glance.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WF 3: TIME-SERIES -->
+      <div class="wf-card">
+        <div class="wf-card-head">
+          <span class="wf-card-label">Time-series explorer with thresholds</span>
+          <span class="wf-card-phase phase-2">Phase 1 · Core feature</span>
+        </div>
+        <div class="wf-card-body">
+          <div class="wf-chrome">
+            <div class="wf-chrome-bar"><div class="wf-chrome-dot"></div><div class="wf-chrome-dot"></div><div class="wf-chrome-dot"></div><div class="wf-chrome-url"></div></div>
+            <div class="wf-chrome-content">
+              <div class="ts-controls">
+                <div class="ts-pill">Line</div><div class="ts-pill act">Bar</div><div class="ts-pill">Scatter</div>
+                <div style="width:1px;background:rgba(255,255,255,.1);height:14px;margin:0 2px"></div>
+                <div class="ts-pill">1h</div><div class="ts-pill act">24h</div><div class="ts-pill">7d</div><div class="ts-pill">30d</div>
+              </div>
+              <div class="ts-chart">
+                <div class="ts-zone-alarm"></div>
+                <div class="ts-zone-warn"></div>
+                <svg style="position:absolute;bottom:0;left:0;width:100%;height:75%" viewBox="0 0 300 60" preserveAspectRatio="none">
+                  <polyline points="0,45 40,40 80,35 110,18 130,12 160,8 190,22 220,38 260,40 300,38" fill="none" stroke="#1D9E75" stroke-width="1.5"/>
+                  <polyline points="110,18 130,12 160,8" fill="none" stroke="#E24B4A" stroke-width="1.5"/>
+                  <polyline points="80,35 110,18" fill="none" stroke="#EF9F27" stroke-width="1.5"/>
+                  <circle cx="145" cy="10" r="2.5" fill="#E24B4A"/>
+                </svg>
+                <div class="tt-wf">
+                  <div class="tt-wf-time">3.2h ago</div>
+                  <div class="tt-wf-val">4.82 ppm</div>
+                  <div class="tt-wf-status">⚠ Alarm level</div>
+                </div>
+              </div>
+              <div class="ts-legend">
+                <div class="ts-leg-item"><div class="ts-leg-dot" style="background:#1D9E75"></div>Normal</div>
+                <div class="ts-leg-item"><div class="ts-leg-dot" style="background:#EF9F27"></div>Warning (&gt;3 ppm)</div>
+                <div class="ts-leg-item"><div class="ts-leg-dot" style="background:#E24B4A"></div>Alarm (&gt;4.5 ppm)</div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-insight" style="margin-top:.875rem">
+            <div class="wf-insight-label">Key product decision</div>
+            <div class="wf-insight-text">Color the line itself — not just a background zone. When the reading crosses a threshold, the line color changes from green to amber to red. Customers see the contamination event in the shape of the data, not a separate alert.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WF 4: PERSONALIZATION -->
+      <div class="wf-card">
+        <div class="wf-card-head">
+          <span class="wf-card-label">Personalization — built for global ops</span>
+          <span class="wf-card-phase phase-2">Phase 1 · Settings</span>
+        </div>
+        <div class="wf-card-body">
+          <div class="wf-chrome">
+            <div class="wf-chrome-bar"><div class="wf-chrome-dot"></div><div class="wf-chrome-dot"></div><div class="wf-chrome-dot"></div><div class="wf-chrome-url"></div></div>
+            <div class="wf-chrome-content">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div>
+                  <div style="font-size:7px;color:rgba(255,255,255,.3);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px">Units & display</div>
+                  <div class="settings-wf">
+                    <div class="setting-wf-row"><span class="setting-wf-label">Concentration</span><span class="setting-wf-val">ppm</span></div>
+                    <div class="setting-wf-row"><span class="setting-wf-label">Temperature</span><span class="setting-wf-val">°C</span></div>
+                    <div class="setting-wf-row"><span class="setting-wf-label">Download</span><span class="setting-wf-val">CSV comma</span></div>
+                    <div class="setting-wf-row"><span class="setting-wf-label">Bg download</span><div class="toggle-wf"></div></div>
+                    <div class="setting-wf-row"><span class="setting-wf-label">API access</span><div class="toggle-wf"></div></div>
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size:7px;color:rgba(255,255,255,.3);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px">Active analyzers</div>
+                  <div class="settings-wf">
+                    <div class="setting-wf-row"><span class="setting-wf-label">CH4 (Methane)</span><div class="toggle-wf"></div></div>
+                    <div class="setting-wf-row"><span class="setting-wf-label">CO2</span><div class="toggle-wf"></div></div>
+                    <div class="setting-wf-row"><span class="setting-wf-label">N2O</span><div style="width:22px;height:11px;border-radius:100px;background:rgba(255,255,255,.15);position:relative;flex-shrink:0"><div style="position:absolute;top:2px;left:2px;width:7px;height:7px;background:white;border-radius:50%;opacity:.5"></div></div></div>
+                    <div class="setting-wf-row"><span class="setting-wf-label">NH3</span><div class="toggle-wf"></div></div>
+                    <div class="setting-wf-row"><span class="setting-wf-label">H2S</span><div style="width:22px;height:11px;border-radius:100px;background:rgba(255,255,255,.15);position:relative;flex-shrink:0"><div style="position:absolute;top:2px;left:2px;width:7px;height:7px;background:white;border-radius:50%;opacity:.5"></div></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-insight" style="margin-top:.875rem">
+            <div class="wf-insight-label">Why this mattered</div>
+            <div class="wf-insight-text">Global customers had different regulatory requirements — US ops wanted ppm and °F, EU wanted mg/m³ and °C, colon-separated data for their parsing systems. One settings screen eliminated an entire category of support tickets about data format compatibility.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WF 5: CUSTOMER JOURNEY -->
+      <div class="wf-card">
+        <div class="wf-card-head">
+          <span class="wf-card-label">Customer journey — before vs. after</span>
+          <span class="wf-card-phase phase-decision">Strategy</span>
+        </div>
+        <div class="wf-card-body">
+          <div style="margin-bottom:10px">
+            <div style="font-size:8px;color:rgba(255,255,255,.35);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Before — every spike = a ticket</div>
+            <div class="flow">
+              <div class="flow-step">Open app</div><div class="flow-arr">→</div>
+              <div class="flow-step bad">Find data?</div><div class="flow-arr">→</div>
+              <div class="flow-step bad">Read table</div><div class="flow-arr">→</div>
+              <div class="flow-step bad">Confused</div><div class="flow-arr">→</div>
+              <div class="flow-step bad">Call support</div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:8px;color:rgba(255,255,255,.35);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">After — self-service resolution</div>
+            <div class="flow">
+              <div class="flow-step">Open app</div><div class="flow-arr">→</div>
+              <div class="flow-step good">Dashboard</div><div class="flow-arr">→</div>
+              <div class="flow-step good">See red spike</div><div class="flow-arr">→</div>
+              <div class="flow-step good">Hover · check</div><div class="flow-arr">→</div>
+              <div class="flow-step good">Resolved</div>
+            </div>
+          </div>
+          <div class="wf-insight" style="margin-top:.75rem">
+            <div class="wf-insight-label">The core insight</div>
+            <div class="wf-insight-text">The old journey forced every uncertain reading through a human support loop. The new journey gave customers the visual context to answer their own question — "is this normal?" — in 5 seconds. That's where 80% of the ticket reduction came from.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WF 6: PHASED DELIVERY -->
+      <div class="wf-card">
+        <div class="wf-card-head">
+          <span class="wf-card-label">Phased delivery — scope discipline</span>
+          <span class="wf-card-phase phase-decision">Key decision</span>
+        </div>
+        <div class="wf-card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:.875rem">
+            <div style="background:rgba(26,79,190,.15);border:1px solid rgba(26,79,190,.25);border-radius:8px;padding:10px">
+              <div style="font-size:8px;font-weight:600;color:#93B4F5;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Phase 1 · shipped first</div>
+              <div style="font-size:8px;color:rgba(255,255,255,.5);line-height:1.7">
+                ✓ Live graph (line/bar/scatter)<br>
+                ✓ Time range 1h–30d<br>
+                ✓ Threshold color-coding<br>
+                ✓ Hover tooltip<br>
+                ✓ Fleet dashboard<br>
+                ✓ Core settings (units, analyzers)
+              </div>
+            </div>
+            <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px">
+              <div style="font-size:8px;font-weight:600;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Phase 2 · after validation</div>
+              <div style="font-size:8px;color:rgba(255,255,255,.3);line-height:1.7">
+                → Export formats (CSV/colon/TSV)<br>
+                → Background download<br>
+                → API access layer<br>
+                → Custom alert rules<br>
+                → Admin controls<br>
+                → Advanced integrations
+              </div>
+            </div>
+          </div>
+          <div class="wf-insight">
+            <div class="wf-insight-label">Why I scoped it this way</div>
+            <div class="wf-insight-text">Pressure to ship everything at once was strong. I cut Phase 1 to visualization only — the thing customers were actually blocked on. They called it transformative before Phase 2 even shipped. Shipping depth beats shipping breadth.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- APPROACH -->
+<div class="section">
+  <p class="eyebrow">Approach</p>
+  <h2 class="sec-title">How I built it</h2>
+  <p class="sec-desc">Four pillars shaped every product decision — from the first customer interview to the last release.</p>
+
+  <div class="approach-grid">
+    <div class="approach-card">
+      <div class="approach-num">01</div>
+      <div class="approach-title">Customer research first</div>
+      <div class="approach-text">Conducted structured feedback sessions across the full customer base before writing a single requirement. UI confusion, missing visualizations, and data export friction emerged as the top three pain points — each became a direct product requirement.</div>
+    </div>
+    <div class="approach-card">
+      <div class="approach-num">02</div>
+      <div class="approach-title">Data visualization as the core product</div>
+      <div class="approach-text">Repositioned the platform around interactive air quality data apps — live time-series charts, emissions trend analysis, and comparative site views. Made the data the hero of the UI. The software became the product, not the wrapper for the hardware.</div>
+    </div>
+    <div class="approach-card">
+      <div class="approach-num">03</div>
+      <div class="approach-title">Iterative feedback loops throughout</div>
+      <div class="approach-text">Ran feedback cycles throughout the build — sharing prototypes with customers and incorporating their input before each release. This direct loop with users is what drove the 80% ticket reduction. The product was shaped by the people using it, not assumptions about them.</div>
+    </div>
+    <div class="approach-card">
+      <div class="approach-num">04</div>
+      <div class="approach-title">Platform positioning shift</div>
+      <div class="approach-text">Worked with sales and leadership to reframe Picarro's market positioning: not just a hardware instrument company, but a data analytics and software platform for industrial emissions monitoring. The UI revamp was the proof point that made this credible.</div>
+    </div>
+  </div>
+
+  <div class="decision-block">
+    <div class="decision-eyebrow">Key decision</div>
+    <div class="decision-title">Prioritize visualization depth over feature breadth.</div>
+    <p class="decision-text">Early pressure pushed for adding many new features alongside the UI redesign — export formats, integrations, admin tools. The temptation was to do everything at once. I pushed back.</p>
+    <p class="decision-text">We focused the first release entirely on the core data visualization experience — the live charts, the time-series explorer, the threshold color-coding, the hover tooltip. This delivered faster and resulted in customer feedback that specifically called out the visualization quality as transformative. Additional features came in subsequent releases built on a stable, well-received foundation.</p>
+    <p class="decision-text">Shipping something excellent in phases beat shipping something mediocre all at once.</p>
+  </div>
+</div>
+
+<!-- LIVE DEMO -->
+<div class="demo-section" id="demo">
+  <div class="demo-inner">
+    <p class="eyebrow">Interactive Demo</p>
+    <h2 class="sec-title">The platform — live</h2>
+    <p class="sec-desc" style="margin-bottom:2rem">This is a working prototype of the Picarro Insights platform. Everything is interactive — switch chart types, change time ranges, hover for detail, adjust settings.</p>
+
+    <div class="demo-app">
+      <div class="demo-topbar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="demo-logo">Picarro <span>Insights</span></div>
+          <select class="site-sel">
+            <option>Houston Plant 3</option><option>Austin Facility 1</option><option>Denver Site 7</option><option>LA Refinery 2</option>
+          </select>
+          <div class="live-badge"><div class="live-dot"></div>Live</div>
+        </div>
+        <div style="display:flex;gap:4px">
+          <button class="demo-nav-btn active" onclick="demoView('graph',this)">Graph</button>
+          <button class="demo-nav-btn" onclick="demoView('settings',this)">Settings</button>
+          <button class="demo-nav-btn" onclick="demoView('api',this)">API & Export</button>
+        </div>
+      </div>
+
+      <!-- GRAPH VIEW -->
+      <div id="demoGraph">
+        <div class="demo-main">
+          <div class="chart-area">
+            <div class="ctrl-row">
+              <div style="display:flex;gap:6px">
+                <div class="btn-group">
+                  <button class="bg-btn active" onclick="setType('line',this)">Line</button>
+                  <button class="bg-btn" onclick="setType('bar',this)">Bar</button>
+                  <button class="bg-btn" onclick="setType('scatter',this)">Scatter</button>
+                </div>
+                <div class="btn-group">
+                  <button class="bg-btn" onclick="setRange(1,this)">1h</button>
+                  <button class="bg-btn" onclick="setRange(6,this)">6h</button>
+                  <button class="bg-btn active" onclick="setRange(24,this)">24h</button>
+                  <button class="bg-btn" onclick="setRange(168,this)">7d</button>
+                  <button class="bg-btn" onclick="setRange(720,this)">30d</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:5px">
+                <button class="unit-btn" onclick="toggleUnit()" id="uBtn">ppm</button>
+                <button class="unit-btn" onclick="toggleTemp()" id="tBtn">°C</button>
+              </div>
+            </div>
+            <div class="chart-wrap" id="cWrap">
+              <canvas id="liveChart"></canvas>
+              <div class="th-labels">
+                <div class="th-l th-alarm">Alarm</div>
+                <div class="th-l th-warn">Warning</div>
+                <div class="th-l th-ok">Normal</div>
+              </div>
+              <div class="tt" id="dTT">
+                <div class="tt-t" id="dTT-t"></div>
+                <div class="tt-v" id="dTT-v"></div>
+                <div class="tt-s" id="dTT-s"></div>
+              </div>
+            </div>
+            <div class="hint" id="dHint">Viewing 24h · Hover for detail · 30d shows smooth trend view</div>
+            <div class="kpi-row">
+              <div class="kpi-card"><div class="kpi-v" id="kv1">—</div><div class="kpi-l">Current</div></div>
+              <div class="kpi-card"><div class="kpi-v" id="kv2">—</div><div class="kpi-l">24h average</div></div>
+              <div class="kpi-card"><div class="kpi-v" id="kv3">—</div><div class="kpi-l">Peak today</div></div>
+            </div>
+          </div>
+          <div class="sidebar">
+            <div class="sb-section">
+              <div class="tab-row">
+                <div class="tab active" onclick="sideTab('sites',this)">Sites</div>
+                <div class="tab" onclick="sideTab('analyzers',this)">Analyzers</div>
+                <div class="tab" onclick="sideTab('prefs',this)">Prefs</div>
+              </div>
+              <div id="tSites">
+                <div class="site-list">
+                  <div class="site-item active"><div class="site-left"><div class="site-dot" style="background:#1D9E75"></div><div class="site-name">Houston P3</div></div><div class="site-val" style="color:#1D9E75" id="sv1">— ppm</div></div>
+                  <div class="site-item"><div class="site-left"><div class="site-dot" style="background:#EF9F27"></div><div class="site-name">Austin F1</div></div><div class="site-val" style="color:#EF9F27">3.2 ppm</div></div>
+                  <div class="site-item"><div class="site-left"><div class="site-dot" style="background:#1D9E75"></div><div class="site-name">Denver S7</div></div><div class="site-val" style="color:#1D9E75">0.9 ppm</div></div>
+                  <div class="site-item"><div class="site-left"><div class="site-dot" style="background:#E24B4A"></div><div class="site-name">LA Ref 2</div></div><div class="site-val" style="color:#E24B4A">5.1 ppm</div></div>
+                </div>
+              </div>
+              <div id="tAnalyzers" style="display:none">
+                <div style="display:flex;flex-direction:column;gap:3px">
+                  <div class="az-row"><span class="az-name">CH4 (Methane)</span><div class="sw on" onclick="this.classList.toggle('on');this.querySelector('.sw-k').style.left=this.classList.contains('on')?'15px':'2px'"><div class="sw-k"></div></div></div>
+                  <div class="az-row"><span class="az-name">CO2</span><div class="sw on" onclick="this.classList.toggle('on');this.querySelector('.sw-k').style.left=this.classList.contains('on')?'15px':'2px'"><div class="sw-k"></div></div></div>
+                  <div class="az-row"><span class="az-name">N2O</span><div class="sw" onclick="this.classList.toggle('on');this.querySelector('.sw-k').style.left=this.classList.contains('on')?'15px':'2px'"><div class="sw-k"></div></div></div>
+                  <div class="az-row"><span class="az-name">NH3</span><div class="sw on" onclick="this.classList.toggle('on');this.querySelector('.sw-k').style.left=this.classList.contains('on')?'15px':'2px'"><div class="sw-k"></div></div></div>
+                  <div class="az-row"><span class="az-name">H2S</span><div class="sw" onclick="this.classList.toggle('on');this.querySelector('.sw-k').style.left=this.classList.contains('on')?'15px':'2px'"><div class="sw-k"></div></div></div>
+                </div>
+              </div>
+              <div id="tPrefs" style="display:none">
+                <div style="display:flex;flex-direction:column;gap:2px">
+                  <div class="pref-row"><span class="pref-lbl">Concentration</span><span class="pref-val" onclick="cycleV(this,['ppm','mg/m³','ppb'])">ppm</span></div>
+                  <div class="pref-row"><span class="pref-lbl">Temperature</span><span class="pref-val" onclick="cycleV(this,['°C','°F'])">°C</span></div>
+                  <div class="pref-row"><span class="pref-lbl">Download</span><span class="pref-val" onclick="cycleV(this,['CSV comma','CSV colon','TSV','JSON'])">CSV comma</span></div>
+                  <div class="pref-row"><span class="pref-lbl">Bg download</span><div class="sw on" onclick="this.classList.toggle('on');this.querySelector('.sw-k').style.left=this.classList.contains('on')?'15px':'2px'"><div class="sw-k"></div></div></div>
+                  <div class="pref-row"><span class="pref-lbl">Warning</span><span class="pref-val">3.0 ppm</span></div>
+                  <div class="pref-row"><span class="pref-lbl">Alarm</span><span class="pref-val">4.5 ppm</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS VIEW -->
+      <div class="settings-view" id="demoSettings">
+        <div class="sb-title" style="margin-bottom:12px">Personalization settings</div>
+        <div class="sett-grid">
+          <div class="sett-block"><div class="sb-title">Units & display</div>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <div class="pref-row"><span class="pref-lbl">Concentration unit</span><span class="pref-val" onclick="cycleV(this,['ppm','mg/m³','ppb'])">ppm</span></div>
+              <div class="pref-row"><span class="pref-lbl">Temperature</span><span class="pref-val" onclick="cycleV(this,['°C','°F'])">°C</span></div>
+              <div class="pref-row"><span class="pref-lbl">Pressure</span><span class="pref-val">hPa</span></div>
+              <div class="pref-row"><span class="pref-lbl">Date format</span><span class="pref-val" onclick="cycleV(this,['MM/DD/YYYY','DD/MM/YYYY','YYYY-MM-DD'])">MM/DD/YYYY</span></div>
+              <div class="pref-row"><span class="pref-lbl">Timezone</span><span class="pref-val">UTC-6 (CST)</span></div>
+            </div>
+          </div>
+          <div class="sett-block"><div class="sb-title">Data export</div>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <div class="pref-row"><span class="pref-lbl">Delimiter</span><span class="pref-val" onclick="cycleV(this,['Comma (CSV)','Colon (CSV)','Tab (TSV)','JSON'])">Comma (CSV)</span></div>
+              <div class="pref-row"><span class="pref-lbl">Encoding</span><span class="pref-val">UTF-8</span></div>
+              <div class="pref-row"><span class="pref-lbl">Include headers</span><div class="sw on" onclick="this.classList.toggle('on');this.querySelector('.sw-k').style.left=this.classList.contains('on')?'15px':'2px'"><div class="sw-k"></div></div></div>
+              <div class="pref-row"><span class="pref-lbl">Background download</span><div class="sw on" onclick="this.classList.toggle('on');this.querySelector('.sw-k').style.left=this.classList.contains('on')?'15px':'2px'"><div class="sw-k"></div></div></div>
+              <div class="pref-row"><span class="pref-lbl">Auto-export schedule</span><span class="pref-val" onclick="cycleV(this,['Daily 00:00','Hourly','On demand'])">Daily 00:00</span></div>
+            </div>
+          </div>
+          <div class="sett-block"><div class="sb-title">Alert thresholds</div>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <div class="pref-row"><span class="pref-lbl">Warning level</span><span class="pref-val">3.0 ppm</span></div>
+              <div class="pref-row"><span class="pref-lbl">Alarm level</span><span class="pref-val">4.5 ppm</span></div>
+              <div class="pref-row"><span class="pref-lbl">Alert method</span><span class="pref-val" onclick="cycleV(this,['Email + SMS','Email only','SMS only','Webhook'])">Email + SMS</span></div>
+              <div class="pref-row"><span class="pref-lbl">Silence window</span><span class="pref-val">22:00 – 06:00</span></div>
+            </div>
+          </div>
+          <div class="sett-block"><div class="sb-title">Active analyzers</div>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <div class="az-row"><span class="az-name">CH4 (Methane)</span><div class="sw on" onclick="this.classList.toggle('on');this.querySelector('.sw-k').style.left=this.classList.contains('on')?'15px':'2px'"><div class="sw-k"></div></div></div>
+              <div class="az-row"><span class="az-name">CO2</span><div class="sw on" onclick="this.classList.toggle('on');this.querySelector('.sw-k').style.left=this.classList.contains('on')?'15px':'2px'"><div class="sw-k"></div></div></div>
+              <div class="az-row"><span class="az-name">N2O</span><div class="sw" onclick="this.classList.toggle('on');this.querySelector('.sw-k').style.left=this.classList.contains('on')?'15px':'2px'"><div class="sw-k"></div></div></div>
+              <div class="az-row"><span class="az-name">NH3</span><div class="sw on" onclick="this.classList.toggle('on');this.querySelector('.sw-k').style.left=this.classList.contains('on')?'15px':'2px'"><div class="sw-k"></div></div></div>
+              <div class="az-row"><span class="az-name">H2S</span><div class="sw" onclick="this.classList.toggle('on');this.querySelector('.sw-k').style.left=this.classList.contains('on')?'15px':'2px'"><div class="sw-k"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- API VIEW -->
+      <div class="api-view" id="demoApi">
+        <div class="sb-title" style="margin-bottom:12px">API access & data export</div>
+        <div class="api-grid">
+          <div class="api-block"><div class="sb-title">REST API</div>
+            <div class="code-block"><span class="kw">GET</span> /api/v2/readings<br>&nbsp;&nbsp;<span class="cm">?</span>site=houston-p3<br>&nbsp;&nbsp;&amp;from=<span class="str">2024-01-01T00:00Z</span><br>&nbsp;&nbsp;&amp;to=<span class="str">2024-01-02T00:00Z</span><br>&nbsp;&nbsp;&amp;unit=<span class="str">ppm</span><br>&nbsp;&nbsp;&amp;analyzer=<span class="str">CH4,CO2</span></div>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <div class="pref-row"><span class="pref-lbl">API key</span><span class="pref-val" style="font-family:var(--mono)">••••••••a3f2</span></div>
+              <div class="pref-row"><span class="pref-lbl">Rate limit</span><span class="pref-val">1,000 req/hr</span></div>
+              <div class="pref-row"><span class="pref-lbl">Response format</span><span class="pref-val" onclick="cycleV(this,['JSON','CSV','XML'])">JSON</span></div>
+              <div class="pref-row"><span class="pref-lbl">Webhook alerts</span><div class="sw on" onclick="this.classList.toggle('on');this.querySelector('.sw-k').style.left=this.classList.contains('on')?'15px':'2px'"><div class="sw-k"></div></div></div>
+            </div>
+          </div>
+          <div class="api-block"><div class="sb-title">Manual export</div>
+            <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:12px">
+              <div class="pref-row"><span class="pref-lbl">Format</span><span class="pref-val" onclick="cycleV(this,['CSV comma','CSV colon','TSV','JSON'])">CSV comma</span></div>
+              <div class="pref-row"><span class="pref-lbl">Range</span><span class="pref-val" onclick="cycleV(this,['Last 24h','Last 7d','Last 30d','Custom'])">Last 24h</span></div>
+              <div class="pref-row"><span class="pref-lbl">Analyzers</span><span class="pref-val">CH4, CO2, NH3</span></div>
+              <div class="pref-row"><span class="pref-lbl">Units</span><span class="pref-val" onclick="cycleV(this,['ppm','mg/m³','ppb'])">ppm</span></div>
+              <div class="pref-row"><span class="pref-lbl">Bg download</span><div class="sw on" onclick="this.classList.toggle('on');this.querySelector('.sw-k').style.left=this.classList.contains('on')?'15px':'2px'"><div class="sw-k"></div></div></div>
+            </div>
+            <button style="width:100%;padding:8px;background:var(--ink);color:white;border:none;border-radius:8px;font-size:11px;font-weight:500;cursor:pointer;font-family:var(--sans)">Download data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OUTCOMES -->
+<div class="section" id="outcomes">
+  <p class="eyebrow">Outcomes</p>
+  <h2 class="sec-title">What shipped, what changed</h2>
+  <p class="sec-desc" style="margin-bottom:2rem">Every outcome is tied to a specific product decision — not just the overall revamp.</p>
+
+  <div class="outcomes-grid">
+    <div class="outcome-card"><div class="outcome-num">80%</div><div class="outcome-desc">Reduction in UI-related support tickets across the entire customer base — driven by the time-series explorer and threshold visualization</div></div>
+    <div class="outcome-card"><div class="outcome-num">100%</div><div class="outcome-desc">Of customers migrated to the new platform — full adoption, no legacy stragglers, no forced migration pressure</div></div>
+    <div class="outcome-card"><div class="outcome-num">↑ Trust</div><div class="outcome-desc">Measurable improvement in customer satisfaction and platform confidence — directly captured in post-launch customer feedback sessions</div></div>
+    <div class="outcome-card"><div class="outcome-num">↑ Pipeline</div><div class="outcome-desc">New platform capabilities directly supported sales conversations and demos, repositioning Picarro as a software-rich analytics company — not just a hardware vendor</div></div>
+  </div>
+
+  <div class="differently">
+    <p><strong style="font-weight:500;font-style:normal">What I'd do differently:</strong> Invest in a formal usability testing framework earlier in the process. We collected customer feedback throughout but it was largely qualitative and reactive. Structured usability testing with defined tasks and completion metrics before launch would have caught friction points earlier — and given us stronger quantitative data to support the internal business case.</p>
+  </div>
+</div>
+
+<hr class="divider">
+<footer>Mangala Pavaskar · Technical Product Manager · Seattle, WA · 2026 · <a href="MangalaPavaskar-Portfolio.html" style="color:var(--blue);text-decoration:none">← Back to portfolio</a></footer>
+
+<script>
+let cType='line', cRange=24, uPpm=true, uC=true;
+let cData=[], liveInt;
+const W=3.0, A=4.5;
+
+function gen(h){
+  const n=h<=1?60:h<=6?72:h<=24?96:h<=168?168:360;
+  const sm=h>=168; const d=[];
+  for(let i=0;i<n;i++){
+    const t=i/n;
+    const base=1.5+Math.sin(t*Math.PI*2)*0.6;
+    const noise=sm?(Math.random()-.5)*.15:(Math.random()-.5)*.7;
+    const spike=(i>n*.55&&i<n*.65)?2.2+Math.random()*1.6:0;
+    d.push(Math.max(.3,parseFloat((base+noise+spike).toFixed(3))));
+  }
+  return d;
+}
+
+function gc(v){return v>=A?'#E24B4A':v>=W?'#EF9F27':'#1D9E75'}
+function ul(){return uPpm?'ppm':'mg/m³'}
+function cv(v){return uPpm?v:parseFloat((v*.717).toFixed(3))}
+
+function draw(){
+  const canvas=document.getElementById('liveChart');
+  const wrap=document.getElementById('cWrap');
+  canvas.width=wrap.clientWidth; canvas.height=wrap.clientHeight;
+  const ctx=canvas.getContext('2d');
+  const CW=canvas.width, CH=canvas.height;
+  const p={t:16,r:58,b:28,l:42};
+  const cw=CW-p.l-p.r, ch=CH-p.t-p.b;
+  ctx.clearRect(0,0,CW,CH);
+  const vals=cData.map(cv);
+  const mx=Math.max(...vals,A*(uPpm?1:.717)*1.2);
+  const wY=p.t+ch-(W*(uPpm?1:.717)/mx)*ch;
+  const aY=p.t+ch-(A*(uPpm?1:.717)/mx)*ch;
+  ctx.fillStyle='rgba(226,75,74,0.06)'; ctx.fillRect(p.l,p.t,cw,aY-p.t);
+  ctx.fillStyle='rgba(239,159,39,0.06)'; ctx.fillRect(p.l,aY,cw,wY-aY);
+  ctx.fillStyle='rgba(29,158,117,0.04)'; ctx.fillRect(p.l,wY,cw,(p.t+ch)-wY);
+  ctx.setLineDash([4,3]); ctx.lineWidth=.7;
+  ctx.strokeStyle='rgba(239,159,39,.45)'; ctx.beginPath(); ctx.moveTo(p.l,wY); ctx.lineTo(p.l+cw,wY); ctx.stroke();
+  ctx.strokeStyle='rgba(226,75,74,.45)'; ctx.beginPath(); ctx.moveTo(p.l,aY); ctx.lineTo(p.l+cw,aY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font='8px var(--sans)'; ctx.fillStyle='rgba(107,114,128,.75)'; ctx.textAlign='right';
+  [0,1,2,3,4,5].forEach(tick=>{const tv=tick*(uPpm?1:.717); const ty=p.t+ch-(tv/mx)*ch; if(ty>p.t&&ty<p.t+ch){ctx.fillText(tick+(uPpm?'':' mg'),p.l-4,ty+3);}});
+  const n=vals.length;
+  const xf=i=>p.l+(i/(n-1))*cw, yf=v=>p.t+ch-(v/mx)*ch;
+  if(cType==='bar'){
+    const bw=Math.max(1,cw/n-1);
+    vals.forEach((v,i)=>{const x=p.l+(i/n)*cw; const y=yf(v); ctx.fillStyle=gc(v/(uPpm?1:.717)); ctx.fillRect(x,y,bw,(p.t+ch)-y);});
+  } else if(cType==='scatter'){
+    vals.forEach((v,i)=>{ctx.beginPath(); ctx.arc(xf(i),yf(v),cRange>=168?1.5:2.5,0,Math.PI*2); ctx.fillStyle=gc(v/(uPpm?1:.717)); ctx.fill();});
+  } else {
+    let i=0;
+    while(i<n-1){
+      const rawV=vals[i]/(uPpm?1:.717); let j=i+1;
+      const col=gc(rawV);
+      while(j<n&&gc(vals[j]/(uPpm?1:.717))===col)j++;
+      ctx.beginPath(); ctx.moveTo(xf(i),yf(vals[i]));
+      for(let k=i+1;k<=Math.min(j,n-1);k++)ctx.lineTo(xf(k),yf(vals[k]));
+      ctx.strokeStyle=col; ctx.lineWidth=cRange>=168?1.5:2; ctx.stroke();
+      i=j-1;
+    }
+    ctx.beginPath(); ctx.moveTo(xf(0),p.t+ch);
+    vals.forEach((v,i)=>ctx.lineTo(xf(i),yf(v)));
+    ctx.lineTo(xf(n-1),p.t+ch); ctx.closePath();
+    ctx.fillStyle='rgba(29,158,117,0.04)'; ctx.fill();
+  }
+  ctx.fillStyle='rgba(107,114,128,.6)'; ctx.textAlign='center'; ctx.font='8px var(--sans)';
+  [0,1,2,3,4,5].forEach(l=>{const idx=Math.round((l/5)*(n-1)); const x=xf(idx); const ha=((n-1-idx)/(n-1))*cRange; const lbl=ha===0?'Now':ha<24?Math.round(ha)+'h':Math.round(ha/24)+'d'; ctx.fillText(lbl,x,p.t+ch+12);});
+  updateKPIs(vals);
+  canvas._d=vals; canvas._p=p; canvas._cw=cw; canvas._ch=ch; canvas._mx=mx; canvas._n=n;
+}
+
+function updateKPIs(vals){
+  const raw=vals[vals.length-1]; const avg=vals.reduce((a,b)=>a+b,0)/vals.length; const peak=Math.max(...vals);
+  const u=ul();
+  document.getElementById('kv1').textContent=raw.toFixed(2)+' '+u;
+  document.getElementById('kv2').textContent=avg.toFixed(2)+' '+u;
+  document.getElementById('kv3').textContent=peak.toFixed(2)+' '+u;
+  document.getElementById('kv1').style.color=gc(raw/(uPpm?1:.717));
+  document.getElementById('kv3').style.color=gc(peak/(uPpm?1:.717));
+  document.getElementById('sv1').textContent=raw.toFixed(1)+' '+u;
+}
+
+function setType(t,btn){cType=t; document.querySelectorAll('.btn-group:first-child .bg-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); draw();}
+function setRange(h,btn){
+  cRange=h; document.querySelectorAll('.btn-group:nth-child(2) .bg-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  cData=gen(h);
+  const hs={1:'1h · high resolution · 1 reading/min',6:'6h view',24:'24h · hover for detail · 30d shows smooth trend',168:'7d smooth trend · zoom to 1h for full resolution',720:'30d trend overview · zoom in for full detail'};
+  document.getElementById('dHint').textContent='Viewing '+hs[h]; draw();
+}
+function toggleUnit(){uPpm=!uPpm; const l=ul(); document.getElementById('uBtn').textContent=l; draw();}
+function toggleTemp(){uC=!uC; document.getElementById('tBtn').textContent=uC?'°C':'°F';}
+function cycleV(el,opts){const i=opts.indexOf(el.textContent); el.textContent=opts[(i+1)%opts.length];}
+
+function demoView(v,btn){
+  document.getElementById('demoGraph').style.display=v==='graph'?'block':'none';
+  document.getElementById('demoSettings').style.display=v==='settings'?'block':'none';
+  document.getElementById('demoApi').style.display=v==='api'?'block':'none';
+  document.querySelectorAll('.demo-nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function sideTab(t,btn){
+  document.getElementById('tSites').style.display=t==='sites'?'block':'none';
+  document.getElementById('tAnalyzers').style.display=t==='analyzers'?'block':'none';
+  document.getElementById('tPrefs').style.display=t==='prefs'?'block':'none';
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+}
+
+document.getElementById('liveChart').addEventListener('mousemove',function(e){
+  const canvas=this; if(!canvas._d) return;
+  const rect=canvas.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)*(canvas.width/rect.width);
+  const p=canvas._p; const cw=canvas._cw; const n=canvas._n;
+  const idx=Math.round(((mx-p.l)/cw)*(n-1));
+  if(idx<0||idx>=n)return;
+  const v=canvas._d[idx]; const rv=v/(uPpm?1:.717);
+  const ha=((n-1-idx)/(n-1))*cRange;
+  const ts=ha===0?'Now':ha<1?Math.round(ha*60)+'m ago':ha<24?ha.toFixed(1)+'h ago':(ha/24).toFixed(1)+'d ago';
+  const st=rv>=A?'🔴 Alarm level':rv>=W?'🟡 Warning level':'🟢 Normal';
+  const tt=document.getElementById('dTT');
+  document.getElementById('dTT-t').textContent=ts;
+  document.getElementById('dTT-v').textContent=v.toFixed(3)+' '+ul();
+  document.getElementById('dTT-v').style.color=gc(rv);
+  document.getElementById('dTT-s').textContent=st;
+  const xP=(mx-p.l)/cw;
+  tt.style.display='block';
+  tt.style.left=(xP>.65?mx-rect.width*.1-130:mx-rect.width*.1+10)+'px';
+  tt.style.top='16px';
+});
+document.getElementById('liveChart').addEventListener('mouseleave',()=>{document.getElementById('dTT').style.display='none';});
+
+cData=gen(24);
+setTimeout(()=>{draw(); liveInt=setInterval(()=>{const l=cData[cData.length-1]; cData.push(Math.max(.3,parseFloat((l+(Math.random()-.48)*.3).toFixed(3)))); if(cData.length>500)cData.shift(); draw();},2000);},100);
+window.addEventListener('resize',draw);
+</script>
+</body>
+</html>
